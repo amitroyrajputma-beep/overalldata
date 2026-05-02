@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      min-height: 100vh;
+      background: #f0f4f8;
+      color: #1a202c;
+    }
+
+    .sidebar {
+      width: 240px;
+      background: #1a202c;
+      color: white;
+      min-height: 100vh;
+      padding: 16px;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .sidebar .logo {
+      font-weight: bold;
+      font-size: 18px;
+      padding: 10px 0 16px;
+      border-bottom: 2px solid #2d3748;
+      margin-bottom: 16px;
+    }
+
+    .sidebar button {
+      width: 100%;
+      padding: 12px 14px;
+      border: none;
+      background: transparent;
+      color: #cbd5e0;
+      cursor: pointer;
+      border-radius: 6px;
+      text-align: left;
+      font-size: 14px;
+      margin-bottom: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .sidebar button:hover {
+      background: #2d3748;
+      color: white;
+    }
+
+    .sidebar button.active {
+      background: #3182ce;
+      color: white;
+      font-weight: 600;
+    }
+
+    .main {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+      background: #f0f4f8;
+    }
+
+    .page { display: none; }
+
+    .card {
+      background: white;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .card h3 {
+      margin-bottom: 20px;
+      color: #1a202c;
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    select, input[type=text], input[type=date] {
+      padding: 10px 12px;
+      border: 1px solid #cbd5e0;
+      border-radius: 6px;
+      font-size: 14px;
+      background: white;
+      min-width: 160px;
+    }
+
+    select:focus, input:focus {
+      outline: none;
+      border-color: #3182ce;
+      box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: white;
+      background: #2d3748;
+      transition: all 0.2s;
+    }
+
+    .btn:hover { background: #1a202c; }
+    .btn.blue { background: #3182ce; }
+    .btn.blue:hover { background: #2c5aa0; }
+    .btn.green { background: #38a169; }
+    .btn.green:hover { background: #2f855a; }
+    .btn.red { background: #e53e3e; }
+    .btn.red:hover { background: #c53030; }
+    .btn.orange { background: #ed8936; }
+    .btn.orange:hover { background: #dd6b20; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th {
+      background: #edf2f7;
+      padding: 12px;
+      text-align: left;
+      border-bottom: 2px solid #cbd5e0;
+      color: #2d3748;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tr:hover { background: #f7fafc; }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      border: 1px solid #cbd5e0;
+    }
+
+    img.thumb {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+    }
+
+    img.qr-thumb {
+      width: 100px;
+      height: 100px;
+      object-fit: contain;
+      padding: 4px;
+      background: white;
+    }
+
+    img.inline-img {
+      max-width: 300px;
+      max-height: 300px;
+      margin: 8px 0;
+      display: block;
+    }
+
+    img.dashboard-img {
+      max-width: 250px;
+      max-height: 250px;
+      margin: 8px 0;
+      display: block;
+    }
+
+    .qr-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .qr-row input {
+      flex: 1;
+      padding: 10px;
+    }
+
+    #formTable input[type=text],
+    #formTable input[type=file],
+    #formTable select {
+      width: 100%;
+      padding: 8px;
+    }
+
+    .msg {
+      color: #718096;
+      font-size: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .err {
+      color: #c53030;
+      font-size: 14px;
+      padding: 16px;
+      background: #fff5f5;
+      border-radius: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 14px 20px;
+      border-radius: 6px;
+      color: white;
+      font-size: 14px;
+      z-index: 9999;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateX(400px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+
+    a.link {
+      color: #3182ce;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    a.link:hover { text-decoration: underline; }
+
+    .toolbar-note {
+      font-size: 13px;
+      color: #718096;
+      margin-bottom: 12px;
+      padding: 8px 0;
+    }
+
+    .dashboard-record {
+      border: 1px solid #cbd5e0;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      background: white;
+    }
+
+    .record-header {
+      background: #2d3748;
+      color: white;
+      padding: 12px 16px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .record-content {
+      padding: 16px;
+    }
+
+    .record-field {
+      margin-bottom: 14px;
+      padding: 12px;
+      background: #f7fafc;
+      border-left: 4px solid #3182ce;
+      border-radius: 4px;
+    }
+
+    .record-label {
+      font-weight: 700;
+      color: #2d3748;
+      font-size: 12px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #4a5568;
+    }
+
+    .record-value {
+      color: #1a202c;
+      font-size: 14px;
+      word-break: break-word;
+      line-height: 1.5;
+    }
+
+    .scroll-x {
+      overflow-x: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="sidebar">
+    <div class="logo">📋 Dashboard</div>
+    <button id="btn-data" onclick="show('data')">📊 Sheet Data</button>
+    <button id="btn-qr" onclick="show('qr')">🔲 QR</button>
+    <button id="btn-img" onclick="show('img')">🖼️ Images</button>
+    <button id="btn-form" onclick="show('form')">📝 Form</button>
+    <button id="btn-dash" onclick="show('dash')">📈 Dashboard</button>
+  </div>
+
+  <div class="main">
+
+    <!-- DATA -->
+    <div id="data" class="page">
+      <div class="card">
+        <h3>📊 Sheet Data</h3>
+        <div class="row">
+          <select id="sheetSelect" onchange="loadData()"></select>
+          <input type="text" id="dataSearch" placeholder="Search..." oninput="renderSheetTable()">
+          <button class="btn blue" onclick="loadData()">🔄 Refresh</button>
+        </div>
+        <div class="toolbar-note">Select sheet and search. Images display inline.</div>
+        <div class="scroll-x">
+          <div id="tableOut"><div class="msg">Loading...</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR -->
+    <div id="qr" class="page">
+      <div class="card">
+        <h3>🔲 QR Generator</h3>
+        <div id="qrBox"></div>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn" onclick="addQR()">➕ Add</button>
+          <button class="btn blue" onclick="generateQR()">⚡ Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- IMAGES -->
+    <div id="img" class="page">
+      <div class="card">
+        <h3>🖼️ Images</h3>
+        <div class="row">
+          <input type="text" id="imgSearch" placeholder="Search..." oninput="filterImageDropdown(); renderImageResults();">
+          <select id="imgDrop" onchange="renderImageResults()"></select>
+          <button class="btn blue" onclick="syncDrive()">🔄 Sync</button>
+        </div>
+        <div class="toolbar-note">Search or select images. Full size displayed below.</div>
+        <div id="imgOut"></div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div id="form" class="page">
+      <div class="card">
+        <h3>📝 Form</h3>
+        <div class="row">
+          <select id="formType" onchange="buildForm()"></select>
+        </div>
+        <div class="scroll-x">
+          <table id="formTable">
+            <thead id="fHead"></thead>
+            <tbody id="fBody"></tbody>
+          </table>
+        </div>
+        <div class="row" style="margin-top:14px;">
+          <button class="btn" onclick="addFRow()">➕ Row</button>
+          <button class="btn green" onclick="submitForm()">✅ Submit</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dash" class="page">
+      <div class="card">
+        <h3>📈 Dashboard</h3>
+        <div class="row">
+          <input type="date" id="dashDate" onchange="filterDashboard()">
+          <select id="dashType" onchange="filterDashboard()">
+            <option value="">All Types</option>
+          </select>
+          <input type="text" id="dashSearch" placeholder="Search..." oninput="filterDashboard()">
+          <button class="btn blue" onclick="loadDashboard()">🔄 Refresh</button>
+          <button class="btn orange" onclick="exportDashboard()">📥 Export</button>
+        </div>
+        <div class="toolbar-note">View submissions. Images show inline. Filter by date/type/search.</div>
+        <div id="dashOut"><div class="msg">Loading...</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let currentSheetName = '';
+    let currentSheetRows = [];
+    let currentImageRows = [];
+    let dashboardAllRows = [];
+    let dashboardFilteredRows = [];
+
+    function show(id) {
+      ['data','qr','img','form','dash'].forEach(p => {
+        document.getElementById(p).style.display = 'none';
+        document.getElementById('btn-' + p).classList.remove('active');
+      });
+      document.getElementById(id).style.display = 'block';
+      document.getElementById('btn-' + id).classList.add('active');
+      if (id === 'dash') loadDashboard();
+    }
+
+    function toast(msg, color) {
+      let t = document.getElementById('toast');
+      if (!t) {
+        t = document.createElement('div');
+        t.id = 'toast';
+        t.className = 'toast';
+        document.body.appendChild(t);
+      }
+      t.textContent = msg;
+      t.style.background = color || '#38a169';
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 3000);
+    }
+
+    window.onload = () => {
+      show('data');
+      initQR();
+      initForm();
+      initDashboard();
+      loadSheets();
+      loadImageRows();
+    };
+
+    function escapeHtml(text) {
+      if (!text) return '';
+      return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function isUrl(v) {
+      return v && /^https?:\/\//i.test(v);
+    }
+
+    function isImageUrl(url) {
+      if (!url) return false;
+      return /drive\.google\.com|qrserver|genspark|\.(png|jpg|jpeg|gif|webp|bmp|svg)$/i.test(url);
+    }
+
+    function makeQRUrl(text) {
+      return 'https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=' + encodeURIComponent(text || '');
+    }
+
+    function formatDate(dateStr) {
+      try {
+        const d = new Date(dateStr);
+        return d.toLocaleDateString() + ' ' + d.toLocaleTimeString();
+      } catch (e) {
+        return dateStr;
+      }
+    }
+
+    // ===== SHEET DATA =====
+    function loadSheets() {
+      document.getElementById('tableOut').innerHTML = '<div class="msg">Loading...</div>';
+      google.script.run
+        .withSuccessHandler(names => {
+          const s = document.getElementById('sheetSelect');
+          s.innerHTML = '';
+          if (!names || !names.length) {
+            document.getElementById('tableOut').innerHTML = '<div class="err">No sheets found</div>';
+            return;
+          }
+          names.forEach(n => {
+            const o = document.createElement('option');
+            o.value = n;
+            o.textContent = n;
+            s.appendChild(o);
+          });
+          loadData();
+        })
+        .getSheetNames();
+    }
+
+    function loadData() {
+      const name = document.getElementById('sheetSelect').value;
+      if (!name) return;
+      currentSheetName = name;
+      document.getElementById('tableOut').innerHTML = '<div class="msg">Loading...</div>';
+      google.script.run
+        .withSuccessHandler(rows => {
+          currentSheetRows = rows || [];
+          renderSheetTable();
+        })
+        .getSheetData(name);
+    }
+
+    function renderSheetTable() {
+      const rows = currentSheetRows;
+      const keyword = document.getElementById('dataSearch').value.toLowerCase();
+      if (!rows || !rows.length) {
+        document.getElementById('tableOut').innerHTML = '<div class="msg">Empty sheet</div>';
+        return;
+      }
+
+      const headers = rows[0];
+      let html = '<table><thead><tr>';
+      headers.forEach(h => html += '<th>' + escapeHtml(h) + '</th>');
+      html += '</tr></thead><tbody>';
+
+      let found = 0;
+      for (let i = 1; i < rows.length; i++) {
+        const row = rows[i];
+        const matches = !keyword || row.join(' ').toLowerCase().includes(keyword);
+        if (!matches) continue;
+
+        html += '<tr>';
+        headers.forEach((h, idx) => {
+          const val = row[idx] || '';
+          if (isImageUrl(val)) {
+            html += '<td><img class="thumb" src="' + val + '" alt="img"></td>';
+          } else if (isUrl(val)) {
+            html += '<td><a class="link" href="' + val + '" target="_blank">Link ↗</a></td>';
+          } else {
+            html += '<td>' + escapeHtml(val) + '</td>';
+          }
+        });
+        html += '</tr>';
+        found++;
+      }
+
+      html += '</tbody></table>';
+      document.getElementById('tableOut').innerHTML = found ? html : '<div class="msg">No matches</div>';
+    }
+
+    // ===== QR =====
+    function initQR() {
+      addQR();
+    }
+
+    function addQR() {
+      const id = 'q' + Date.now();
+      const div = document.createElement('div');
+      div.className = 'qr-row';
+      div.innerHTML = '<input id="' + id + '" type="text" placeholder="Text">' +
+        '<img id="i' + id + '" style="display:none; width:100px; height:100px;">' +
+        '<button class="btn red" onclick="this.parentElement.remove()">✖</button>';
+      document.getElementById('qrBox').appendChild(div);
+    }
+
+    function generateQR() {
+      const data = [];
+      document.querySelectorAll('#qrBox .qr-row').forEach(row => {
+        const inp = row.querySelector('input');
+        const img = row.querySelector('img');
+        if (inp && inp.value.trim()) {
+          const url = makeQRUrl(inp.value.trim());
+          img.src = url;
+          img.style.display = 'block';
+          data.push(inp.value.trim());
+        }
+      });
+
+      if (!data.length) {
+        toast('Enter values', '#e53e3e');
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(() => {
+          toast('✅ Saved!');
+          if (currentSheetName === 'QR_GENERATOR') loadData();
+        })
+        .saveQR(data);
+    }
+
+    // ===== IMAGES =====
+    function loadImageRows() {
+      google.script.run
+        .withSuccessHandler(rows => {
+          currentImageRows = rows || [];
+          filterImageDropdown();
+          renderImageResults();
+        })
+        .getQRImages();
+    }
+
+    function filterImageDropdown() {
+      const d = document.getElementById('imgDrop');
+      const keyword = document.getElementById('imgSearch').value.toLowerCase();
+      d.innerHTML = '<option value="">-- Select --</option>';
+
+      if (!currentImageRows || currentImageRows.length <= 1) return;
+
+      currentImageRows.slice(1).forEach((r, idx) => {
+        if (!r[1] || (keyword && !r.join(' ').toLowerCase().includes(keyword))) return;
+        const o = document.createElement('option');
+        o.value = idx;
+        o.textContent = r[0] || 'Image ' + (idx + 1);
+        d.appendChild(o);
+      });
+    }
+
+    function renderImageResults() {
+      const out = document.getElementById('imgOut');
+      const keyword = document.getElementById('imgSearch').value.toLowerCase();
+      const selected = document.getElementById('imgDrop').value;
+
+      if (!currentImageRows || currentImageRows.length <= 1) {
+        out.innerHTML = '<div class="msg">No images</div>';
+        return;
+      }
+
+      let list = currentImageRows.slice(1);
+
+      if (selected !== '') {
+        list = [currentImageRows.slice(1)[parseInt(selected, 10)]].filter(Boolean);
+      } else if (keyword) {
+        list = list.filter(r => r.join(' ').toLowerCase().includes(keyword));
+      }
+
+      if (!list.length) {
+        out.innerHTML = '<div class="msg">No matches</div>';
+        return;
+      }
+
+      let html = '';
+      list.forEach((r, idx) => {
+        const name = r[0] || '';
+        const url = r[1] || '';
+        const date = r[2] || '';
+
+        html += '<div class="card">';
+        html += '<h4 style="margin-bottom:12px; color:#1a202c;">📷 ' + escapeHtml(name) + '</h4>';
+        if (url) {
+          html += '<img class="inline-img" src="' + url + '" alt="' + escapeHtml(name) + '">';
+          html += '<p><a class="link" href="' + url + '" target="_blank">Open original ↗</a></p>';
+        } else {
+          html += '<p class="msg">No image</p>';
+        }
+        html += '<p style="font-size:12px; color:#718096;">📅 ' + escapeHtml(date) + '</p>';
+        html += '</div>';
+      });
+
+      out.innerHTML = html;
+    }
+
+    function syncDrive() {
+      toast('Syncing...', '#3182ce');
+      google.script.run
+        .withSuccessHandler(() => {
+          toast('✅ Synced!');
+          loadImageRows();
+        })
+        .syncImages();
+    }
+
+    // ===== FORM =====
+    const formConfig = {
+      Present_MP: ['ID'],
+      MP_Deployment: ['ID', 'Function'],
+      PDA_Issue: ['ID', 'PDA_TAG'],
+      PDA_Return: ['ID', 'PDA_TAG'],
+      Equipment_Issue: ['ID', 'Equipment_tag'],
+      CD_In: ['ID', 'Dep._From'],
+      CD_Out: ['ID', 'Dep._TO'],
+      Mixed_ASN_Transfer_Box: ['BOX'],
+      Open_TXW: ['BOX'],
+      BT_Box: ['BOX'],
+      Expiry: ['GTIN', 'PID'],
+      Floor_ASN_Remarks: ['ASN', 'GTIN', 'Qty', 'ISSUE', 'Remarks', 'Addition_Comment'],
+      Image_Upload: ['ID', 'Image']
+    };
+
+    const formOptions = {
+      Function: ['QC', 'PA', 'SL', 'TL', 'Indirect']
+    };
+
+    function initForm() {
+      const sel = document.getElementById('formType');
+      sel.innerHTML = '';
+      Object.keys(formConfig).forEach(k => {
+        const o = document.createElement('option');
+        o.value = k;
+        o.textContent = k.replace(/_/g, ' ');
+        sel.appendChild(o);
+      });
+      buildForm();
+    }
+
+    function buildForm() {
+      const headers = formConfig[document.getElementById('formType').value];
+      document.getElementById('fHead').innerHTML =
+        '<tr>' + headers.map(h => '<th>' + escapeHtml(h) + '</th>').join('') + '</tr>';
+      const b = document.getElementById('fBody');
+      b.innerHTML = '';
+      for (let i = 0; i < 3; i++) b.appendChild(makeRow(headers));
+    }
+
+    function makeRow(headers) {
+      const tr = document.createElement('tr');
+      headers.forEach(h => {
+        const td = document.createElement('td');
+        if (h === 'Image') {
+          const inp = document.createElement('input');
+          inp.type = 'file';
+          inp.accept = 'image/*';
+          td.appendChild(inp);
+        } else if (formOptions[h]) {
+          const sel = document.createElement('select');
+          sel.innerHTML = '<option value="">-- Select --</option>';
+          formOptions[h].forEach(v => {
+            const opt = document.createElement('option');
+            opt.value = v;
+            opt.textContent = v;
+            sel.appendChild(opt);
+          });
+          sel.addEventListener('keydown', e => navForm(e));
+          td.appendChild(sel);
+        } else {
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.addEventListener('keydown', e => navForm(e));
+          td.appendChild(inp);
+        }
+        tr.appendChild(td);
+      });
+      return tr;
+    }
+
+    function navForm(e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      const all = Array.from(document.querySelectorAll('#fBody input, #fBody select'));
+      const i = all.indexOf(e.target);
+      if (i >= 0 && all[i + 1]) {
+        all[i + 1].focus();
+      } else {
+        addFRow();
+        setTimeout(() => {
+          const upd = Array.from(document.querySelectorAll('#fBody input, #fBody select'));
+          if (upd[upd.indexOf(e.target) + 1]) upd[upd.indexOf(e.target) + 1].focus();
+        }, 50);
+      }
+    }
+
+    function addFRow() {
+      const h = formConfig[document.getElementById('formType').value];
+      document.getElementById('fBody').appendChild(makeRow(h));
+    }
+
+    function submitForm() {
+      const type = document.getElementById('formType').value;
+      const headers = formConfig[type];
+      const hasImg = headers.includes('Image');
+      const trs = Array.from(document.querySelectorAll('#fBody tr'));
+      const textRows = [];
+      const imgPromises = [];
+
+      trs.forEach(tr => {
+        const cells = Array.from(tr.querySelectorAll('td'));
+        const vals = [];
+        let fileInp = null;
+        let empty = true;
+
+        cells.forEach((td, i) => {
+          if (headers[i] === 'Image') {
+            fileInp = td.querySelector('input[type=file]');
+          } else {
+            const inp = td.querySelector('input, select');
+            const v = (inp || {}).value || '';
+            vals.push(v);
+            if (v.trim()) empty = false;
+          }
+        });
+
+        if (fileInp && fileInp.files[0]) empty = false;
+        if (empty) return;
+
+        if (hasImg && fileInp && fileInp.files[0]) {
+          const file = fileInp.files[0];
+          const p = new Promise(resolve => {
+            const reader = new FileReader();
+            reader.onload = e => {
+              const b64 = e.target.result.split(',')[1];
+              google.script.run
+                .withSuccessHandler(url => {
+                  vals.push(url);
+                  resolve(vals);
+                })
+                .uploadImage(b64, file.name);
+            };
+            reader.readAsDataURL(file);
+          });
+          imgPromises.push(p);
+        } else {
+          if (hasImg) vals.push('');
+          textRows.push(vals);
+        }
+      });
+
+      Promise.all(imgPromises).then(imgRows => {
+        const all = textRows.concat(imgRows);
+        if (!all.length) {
+          toast('No data', '#e53e3e');
+          return;
+        }
+
+        toast('Saving...', '#3182ce');
+        google.script.run
+          .withSuccessHandler(() => {
+            toast('✅ Submitted!');
+            buildForm();
+            loadImageRows();
+          })
+          .saveForm(all, type);
+      });
+    }
+
+    // ===== DASHBOARD =====
+    function initDashboard() {
+      google.script.run
+        .withSuccessHandler(types => {
+          const sel = document.getElementById('dashType');
+          sel.innerHTML = '<option value="">All Types</option>';
+          types.forEach(t => {
+            const o = document.createElement('option');
+            o.value = t;
+            o.textContent = t.replace(/_/g, ' ');
+            sel.appendChild(o);
+          });
+        })
+        .getFormTypes();
+    }
+
+    function loadDashboard() {
+      document.getElementById('dashOut').innerHTML = '<div class="msg">Loading...</div>';
+      google.script.run
+        .withSuccessHandler(rows => {
+          dashboardAllRows = rows || [];
+          filterDashboard();
+        })
+        .getDashboardData();
+    }
+
+    function filterDashboard() {
+      if (!dashboardAllRows || dashboardAllRows.length <= 1) {
+        document.getElementById('dashOut').innerHTML = '<div class="msg">No data</div>';
+        return;
+      }
+
+      const dateFilter = document.getElementById('dashDate').value;
+      const typeFilter = document.getElementById('dashType').value.toLowerCase();
+      const searchFilter = document.getElementById('dashSearch').value.toLowerCase();
+
+      dashboardFilteredRows = [];
+
+      for (let i = 1; i < dashboardAllRows.length; i++) {
+        const row = dashboardAllRows[i];
+        const timestamp = row[0] || '';
+        const dtype = (row[1] || '').toLowerCase();
+        const dataStr = row.slice(2).join(' ').toLowerCase();
+
+        // Filter by date
+        if (dateFilter) {
+          try {
+            const rowDate = new Date(timestamp).toISOString().split('T')[0];
+            if (rowDate !== dateFilter) continue;
+          } catch (e) {}
+        }
+
+        // Filter by type
+        if (typeFilter && dtype !== typeFilter) continue;
+
+        // Filter by search
+        if (searchFilter && !dataStr.includes(searchFilter)) continue;
+
+        dashboardFilteredRows.push(row);
+      }
+
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const out = document.getElementById('dashOut');
+      if (!dashboardFilteredRows.length) {
+        out.innerHTML = '<div class="msg">No records</div>';
+        return;
+      }
+
+      let html = '';
+      dashboardFilteredRows.forEach((row, idx) => {
+        const timestamp = row[0] || '';
+        const dtype = row[1] || '';
+        const data = row.slice(2) || [];
+
+        html += '<div class="dashboard-record">';
+        html += '<div class="record-header">#' + (idx + 1) + ' | ' + escapeHtml(dtype) + ' | ' + formatDate(timestamp) + '</div>';
+        html += '<div class="record-content">';
+
+        data.forEach((val, i) => {
+          if (!val) return;
+          html += '<div class="record-field">';
+          html += '<div class="record-label">Field ' + (i + 1) + '</div>';
+          html += '<div class="record-value">';
+
+          if (isImageUrl(val)) {
+            html += '<img class="dashboard-img" src="' + val + '" alt="img">';
+          } else if (isUrl(val)) {
+            html += '<a class="link" href="' + val + '" target="_blank">Open ↗</a>';
+          } else {
+            html += escapeHtml(val);
+          }
+
+          html += '</div></div>';
+        });
+
+        html += '</div></div>';
+      });
+
+      out.innerHTML = html;
+    }
+
+    function exportDashboard() {
+      if (!dashboardFilteredRows.length) {
+        toast('No data', '#e53e3e');
+        return;
+      }
+
+      let csv = 'Timestamp,Type,Data\n';
+      dashboardFilteredRows.forEach(row => {
+        const ts = (row[0] || '').replace(/"/g, '""');
+        const typ = (row[1] || '').replace(/"/g, '""');
+        const dat = (row.slice(2).join(' | ')).replace(/"/g, '""');
+        csv += '"' + ts + '","' + typ + '","' + dat + '"\n';
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'dashboard-' + new Date().toISOString().split('T')[0] + '.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+
+      toast('✅ Exported!');
+    }
+  </script>
+</body>
+</html>
